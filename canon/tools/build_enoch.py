@@ -21,18 +21,10 @@ SOURCE = (
     "Clarendon Press, 1913. Public domain."
 )
 NOTE = (
-    "Charles's verse numbering is kept, including lettered verses, gaps, and "
-    "verses printed out of numerical order. Chapters 91 to 93 keep Charles's "
-    "chapter numbers. In his 1913 edition the Apocalypse of Weeks is rearranged, "
-    "and the owner's reading copy prints chapter 92 before chapter 91. These "
-    "pages keep chapters 1 to 108 in numerical order and leave each chapter's "
-    "verses as Charles numbered them. Chapter 60 prints verse 25 between verses "
-    "6 and 7. Chapter 89 prints verse 48b after verse 49. Chapter 90 prints "
-    "verses 13 to 15 and 16 to 18 as doublets; both sets are included. Where "
-    "Charles printed an Ethiopic column and a Greek column, the Ethiopic reading "
-    "is the text here. Charles's restoration marks are not shown; the words he "
-    "printed are kept. The Latin fragment beside chapter 106 is not part of the "
-    "English translation and is omitted."
+    "Verse numbers follow Charles, including lettered verses and a few verses "
+    "printed out of numerical order. Chapters 91 to 93 keep his chapter numbers. "
+    "In those chapters the Apocalypse of Weeks is rearranged. Chapter 90 includes "
+    "both sets of verses 13 to 18."
 )
 
 VERSE_RE = re.compile(
@@ -269,6 +261,8 @@ a {{ color:inherit; }}
 .nav a, .dl {{ display:inline-flex; align-items:center; min-height:2.75rem; padding:0 1rem; border-radius:999px; background:var(--ink); color:var(--parchment); text-decoration:none; font-weight:600; }}
 .chapters {{ display:grid; grid-template-columns:repeat(auto-fill,minmax(3.2rem,1fr)); gap:.4rem; margin-top:1rem; }}
 .chapters a {{ display:flex; align-items:center; justify-content:center; min-height:2.75rem; border-radius:.8rem; background:var(--parchment); text-decoration:none; font-weight:600; }}
+details {{ margin-top:1rem; }}
+summary {{ cursor:pointer; font-weight:600; min-height:2.75rem; display:flex; align-items:center; }}
 </style>
 </head>
 <body>
@@ -314,14 +308,17 @@ def write_pages(chapters: list[list[dict[str, str]]]) -> None:
 <article class="card">
   <h2>1 Enoch in the Ethiopian Bible</h2>
   <p>The Book of Enoch, called Henok in this 81 Canon, is book 14. This is the full English text of 1 Enoch in 108 chapters, translated by R. H. Charles and published in 1913.</p>
-  <p class="muted">{html.escape(SOURCE)}</p>
-  <p class="muted">{html.escape(NOTE)}</p>
   <p>{len(chapters)} chapters, {total} numbered verses.</p>
   <div class="nav">
     <a class="dl" href="/canon/enoch/1-enoch-charles.pdf">Download PDF</a>
     <a class="dl" href="/canon/enoch/1-enoch-charles.txt">Download text</a>
     <a href="/canon/">Read in the 81 Canon</a>
   </div>
+  <details>
+    <summary>About this text</summary>
+    <p class="muted">{html.escape(SOURCE)}</p>
+    <p class="muted">{html.escape(NOTE)}</p>
+  </details>
   {chapter_links(None)}
 </article>
 """
