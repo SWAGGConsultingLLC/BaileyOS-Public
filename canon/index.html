@@ -85,6 +85,7 @@ button.hit small { display:block; color:var(--muted); font-weight:400; }
 <main class="wrap">
   <section aria-label="Canon shelf">
     <div class="chips" id="chips"></div>
+    <p class="about"><a href="enoch/">Book of Enoch, 1 Enoch, free to read</a></p>
     <ol id="shelf"></ol>
   </section>
   <div class="desk">
@@ -109,6 +110,18 @@ let BOOKS = [], DIVISIONS = [], HAS = new Set();
 const cache = new Map();
 let division = "All", openId = 1, place = { part: 0, chapter: 1, verse: 0 };
 function bookOf(n){ return BOOKS.find(b => b.n === n); }
+function verseParts(line, i){
+  if (line && typeof line === "object") return { n: String(line.n), t: line.t };
+  return { n: String(i + 1), t: line };
+}
+function fold(text){
+  return String(text).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+function parseRef(raw){
+  const match = raw.trim().match(/^(?:1\s+)?(?:enoch|henok)\s+(\d+)\s*:\s*([0-9]+[a-z]?|[a-z])$/i);
+  if (!match) return null;
+  return { chapter: Number(match[1]), verse: match[2].toLowerCase() };
+}
 async function load(n){
   if (cache.has(n)) return cache.get(n);
   if (!HAS.has(n)) { cache.set(n, null); return null; }
@@ -188,13 +201,33 @@ async function show(n, next){
   dl.onclick = () => download(b, data);
   controls.appendChild(dl);
   host.appendChild(controls);
+  if (n === 14) {
+    const links = document.createElement("p");
+    links.className = "about";
+    const bookPage = document.createElement("a");
+    bookPage.href = "enoch/";
+    bookPage.textContent = "Book of Enoch pages";
+    const chapterPage = document.createElement("a");
+    chapterPage.href = "enoch/" + place.chapter + "/";
+    chapterPage.textContent = "Chapter " + place.chapter + " page";
+    const pdf = document.createElement("a");
+    pdf.href = "enoch/1-enoch-charles.pdf";
+    pdf.textContent = "Download PDF";
+    const txt = document.createElement("a");
+    txt.href = "enoch/1-enoch-charles.txt";
+    txt.textContent = "Download text";
+    links.append(bookPage, document.createTextNode(" · "), chapterPage, document.createTextNode(" · "), pdf, document.createTextNode(" · "), txt);
+    host.appendChild(links);
+  }
   const verses = section.chapters[place.chapter - 1] || [];
   const box = document.createElement("div"); box.className = "verses";
   verses.forEach((line, i) => {
+    const verse = verseParts(line, i);
     const p = document.createElement("p");
-    p.className = "verse" + (place.verse === i + 1 ? " on" : "");
-    const vn = document.createElement("span"); vn.className = "vn"; vn.textContent = String(i + 1);
-    p.append(vn, document.createTextNode(line));
+    const marked = place.index === i || (place.index == null && String(place.verse) === verse.n);
+    p.className = "verse" + (marked ? " on" : "");
+    const vn = document.createElement("span"); vn.className = "vn"; vn.textContent = verse.n;
+    p.append(vn, document.createTextNode(verse.t));
     box.appendChild(p);
   });
   host.appendChild(box);
@@ -211,7 +244,10 @@ function download(b, data){
     if (data.parts.length > 1) lines.push(part.title, "");
     part.chapters.forEach((chapter, i) => {
       lines.push("Chapter " + (i + 1), "");
-      chapter.forEach((verse, v) => lines.push((v + 1) + " " + verse));
+      chapter.forEach((verse, v) => {
+        const item = verseParts(verse, v);
+        lines.push(item.n + " " + item.t);
+      });
       lines.push("");
     });
   });
@@ -223,13 +259,27 @@ function download(b, data){
   URL.revokeObjectURL(url);
 }
 async function search(){
-  const needle = document.getElementById("q").value.trim().toLowerCase();
+  const raw = document.getElementById("q").value.trim();
+  const needle = fold(raw);
   const note = document.getElementById("note");
   const hits = document.getElementById("hits");
   hits.replaceChildren();
   if (!needle) { note.textContent = "Type a word."; return; }
   note.textContent = "Searching…";
   const found = [];
+  const ref = parseRef(raw);
+  if (ref && HAS.has(14)) {
+    const data = await load(14);
+    const chapter = data && data.parts[0] && data.parts[0].chapters[ref.chapter - 1];
+    if (chapter) {
+      chapter.forEach((line, v) => {
+        const item = verseParts(line, v);
+        if (fold(item.n) === ref.verse) {
+          found.push({ n: 14, part: 0, chapter: ref.chapter, verse: item.n, index: v, text: item.t });
+        }
+      });
+    }
+  }
   for (const n of HAS) {
     if (found.length >= 12) break;
     const data = await load(n);
@@ -238,9 +288,10 @@ async function search(){
       const section = data.parts[part];
       for (let c = 0; c < section.chapters.length; c++) {
         for (let v = 0; v < section.chapters[c].length; v++) {
-          const line = section.chapters[c][v];
-          if (line.toLowerCase().includes(needle)) {
-            found.push({ n, part, chapter: c + 1, verse: v + 1, text: line });
+          const item = verseParts(section.chapters[c][v], v);
+          if (fold(item.t).includes(needle)) {
+            if (found.some(hit => hit.n === n && hit.part === part && hit.chapter === c + 1 && hit.index === v)) continue;
+            found.push({ n, part, chapter: c + 1, verse: item.n, index: v, text: item.t });
             if (found.length >= 12) break outer;
           }
         }
@@ -248,7 +299,7 @@ async function search(){
     }
   }
   note.textContent = "";
-  const named = BOOKS.filter(b => (b.name + " " + b.about).toLowerCase().includes(needle) && !found.some(h => h.n === b.n));
+  const named = BOOKS.filter(b => fold(b.name + " " + b.about).includes(needle) && !found.some(h => h.n === b.n));
   if (!found.length && !named.length) { note.textContent = "Nothing on the shelf uses those words."; return; }
   found.forEach(hit => {
     const btn = document.createElement("button");
@@ -257,7 +308,7 @@ async function search(){
     title.textContent = bookOf(hit.n).name + " " + hit.chapter + ":" + hit.verse;
     const small = document.createElement("small"); small.textContent = hit.text;
     btn.append(title, small);
-    btn.onclick = () => show(hit.n, { part: hit.part, chapter: hit.chapter, verse: hit.verse });
+    btn.onclick = () => show(hit.n, { part: hit.part, chapter: hit.chapter, verse: hit.verse, index: hit.index });
     hits.appendChild(btn);
   });
   named.slice(0, 12).forEach(b => {
