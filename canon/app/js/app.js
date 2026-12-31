@@ -68,18 +68,18 @@
     81: "The book of Clement"
   };
   const BOOK_NOTES = {
-    12: "The church's printed Bibles often place the Prayer of Manasseh after 2 Chronicles. This shelf text is the King James 2 Chronicles only.",
-    13: "Also called Jubilees or Kufale. No English text is on this shelf yet.",
-    14: "The church's English list calls this book Enoch. This shelf uses the R. H. Charles 1913 translation from the Ethiopic.",
-    16: "The shelf text is the King James 1 and 2 Esdras. The file note says this is not a separate Ge'ez text of Ezra Sutuel.",
+    12: "The church's printed Bibles often place the Prayer of Manasseh after 2 Chronicles. This edition has the King James 2 Chronicles only.",
+    13: "Also called Jubilees or Kufale. No English text is available here yet.",
+    14: "The church's English list calls this book Enoch. This edition uses the R. H. Charles 1913 translation from the Ethiopic.",
+    16: "This edition uses the King James 1 and 2 Esdras. It is not a separate Ge'ez text of Ezra Sutuel.",
     20: "The church's English list says I Maccabees. This book is Ethiopic 1 Meqabyan, not the Greek 1 Maccabees.",
     21: "The church's English list says II and III Maccabees. This is Ethiopic 2 and 3 Meqabyan, counted as one book, not the Greek books of Maccabees.",
-    24: "The King James Proverbs on this shelf includes chapters 25 to 31.",
-    25: "In this canon Tegsat is Proverbs 25 to 31, counted as its own book. Those chapters are already inside book 24. Book 25 has no separate text file yet.",
-    29: "The church's published Old Testament list places Sirach after Malachi, as book 45. This shelf keeps Sirach as book 29, in Writings. The book is the same.",
-    31: "This shelf includes Jeremiah, Lamentations, and Baruch. The King James Baruch includes the Letter of Jeremiah as chapter 6. The Ethiopian Jeremiah tradition also keeps 4 Baruch, which is not on this shelf.",
-    46: "Also called Josippon or Joseph ben Gurion. No English text is on this shelf yet.",
-    66: "The church's published New Testament list places James after the letters of Peter and John. This shelf keeps James as book 66, before 1 Peter. The book is the same.",
+    24: "The King James Proverbs here includes chapters 25 to 31.",
+    25: "In this canon Tegsat is Proverbs 25 to 31, counted as its own book. Those chapters are already inside book 24. Book 25 has no separate English text yet.",
+    29: "The church's published Old Testament list places Sirach after Malachi, as book 45. This edition keeps Sirach as book 29, in Writings. The book is the same.",
+    31: "This edition includes Jeremiah, Lamentations, and Baruch. The King James Baruch includes the Letter of Jeremiah as chapter 6. The Ethiopian Jeremiah tradition also keeps 4 Baruch, which is not included here.",
+    46: "Also called Josippon or Joseph ben Gurion. No English text is available here yet.",
+    66: "The church's published New Testament list places James after the letters of Peter and John. This edition keeps James as book 66, before 1 Peter. The book is the same.",
     74: "Also called Mashafa Kidan I, the First Book of the Covenant.",
     75: "Also called Mashafa Kidan II, the Second Book of the Covenant.",
     76: "Also called the Order of Zion.",
@@ -122,7 +122,10 @@
   }
   function translationCredit(n) {
     if (n === 14) return "R. H. Charles, 1913";
-    return "King James Version, 1769";
+    return "King James Version";
+  }
+  function setHeader(home) {
+    document.body.classList.toggle("home", home);
   }
   function sourceLine(data) {
     return String(data.source || "").replace(/\s*Public domain\.?\s*$/i, "").trim();
@@ -318,23 +321,23 @@
 
   function renderHome() {
     setNav("home");
+    setHeader(true);
     main.replaceChildren();
     const origin = el("article", { class: "card" }, [
       el("p", { class: "kicker", text: "Origin" }),
-      el("p", { text: "This is the 81-book canon of the Ethiopian Orthodox Tewahedo Church: 46 Old Testament books and 35 New Testament books. 81 Canon is an independent English edition." }),
-      el("p", { class: "muted", text: "The app is not affiliated with, published by, or endorsed by the church. 67 books here are the King James Version. 1 Enoch is the Charles translation from the Ethiopic. 13 books have no text yet." }),
+      el("p", { class: "muted", text: "This app is not affiliated with, published by, or endorsed by the church. 67 books here are the King James Version. 1 Enoch is the Charles translation from the Ethiopic. 13 books have no text yet." }),
       el("div", { class: "origin-actions" }, [
         el("a", { class: "btn", href: "#/origin", text: "About and origin" }),
         el("a", { class: "btn ghost", href: "#/credits", text: "Credits and sources" })
       ])
     ]);
     main.append(origin);
-    const count = el("p", { class: "muted", text: state.has.size + " of " + state.books.length + " books have text on this shelf." });
+    const count = el("p", { class: "muted", text: state.has.size + " of " + state.books.length + " books have text here." });
     const enoch = bookOf(14);
     const hero = el("article", { class: "card hero-enoch" }, [
       el("p", { class: "kicker", text: "Book 14" }),
       el("h2", { text: enoch ? enoch.name : "Henok (1 Enoch)" }),
-      el("p", { text: "108 chapters in the R. H. Charles translation, 1913. This is the book kept at the front of the app." }),
+      el("p", { text: "108 chapters in the R. H. Charles translation, 1913." }),
       el("div", { class: "row-actions" }, [
         el("a", { class: "btn gold", href: "#/book/14", text: "Open Enoch" }),
         el("a", { class: "btn ghost", href: "#/read/14/0/1", text: "Chapter 1" })
@@ -379,7 +382,7 @@
     main.append(installCard);
 
     const shelf = el("article", { class: "card" }, [
-      el("p", { class: "kicker", text: "Shelf" }),
+      el("p", { class: "kicker", text: "Books" }),
       el("h2", { text: "Browse by division" }),
       count
     ]);
@@ -396,11 +399,12 @@
 
   function renderBooks() {
     setNav("books");
+    setHeader(false);
     main.replaceChildren();
     const card = el("article", { class: "card" }, [
       el("p", { class: "kicker", text: "81 books" }),
-      el("h2", { text: "Canon shelf" }),
-      el("p", { class: "muted", text: "Books without a public-domain English text stay on the list and are marked not yet available." })
+      el("h2", { text: "The books" }),
+      el("p", { class: "muted", text: "Books without an English text stay on the list and are marked not yet available." })
     ]);
     const chips = el("div", { class: "chips" });
     ["All", ...state.divisions].forEach(name => {
@@ -434,10 +438,11 @@
 
   async function renderBook(n) {
     setNav("books");
+    setHeader(false);
     const book = bookOf(n);
     main.replaceChildren();
     if (!book) {
-      main.append(el("article", { class: "card" }, [el("p", { text: "That book is not on this shelf." })]));
+      main.append(el("article", { class: "card" }, [el("p", { text: "That book is not in this collection." })]));
       return;
     }
     const card = el("article", { class: "card" }, [
@@ -448,7 +453,7 @@
       BOOK_NOTES[n] ? el("p", { class: "muted", text: BOOK_NOTES[n] }) : null
     ]);
     if (!hasText(n)) {
-      card.append(el("p", { text: "Text not yet available. No English text is on this shelf for this book yet." }));
+      card.append(el("p", { text: "Text not yet available. No English text is included for this book yet." }));
       main.append(card);
       return;
     }
@@ -480,6 +485,7 @@
 
   async function renderRead(n, part, chapter, verse) {
     setNav("books");
+    setHeader(false);
     const book = bookOf(n);
     main.replaceChildren();
     if (!book || !hasText(n)) {
@@ -501,8 +507,12 @@
     const card = el("article", { class: "card" });
     card.append(el("p", { class: "kicker", text: book.division + " · book " + book.n }));
     card.append(el("h2", { class: "chapter-title", text: title + " " + chapter }));
-    card.append(el("p", { class: "muted", text: translationCredit(n) + ". " + sourceLine(data) }));
-    if (data.note) card.append(el("p", { class: "muted", text: data.note }));
+    card.append(el("p", { class: "muted", text: translationCredit(n) }));
+    const about = el("details", { class: "about-text" });
+    about.append(el("summary", { text: "About this text" }));
+    about.append(el("p", { class: "muted", text: sourceLine(data) }));
+    if (data.note) about.append(el("p", { class: "muted", text: data.note }));
+    card.append(about);
 
     const bar = el("div", { class: "reader-bar" });
     bar.append(el("a", { class: "btn ghost", href: "#/book/" + n, text: "Chapters" }));
@@ -570,6 +580,7 @@
 
   function renderSearch(prefill) {
     setNav("search");
+    setHeader(false);
     main.replaceChildren();
     const card = el("article", { class: "card" }, [
       el("p", { class: "kicker", text: "All books with text" }),
@@ -585,7 +596,7 @@
       if (!raw) { note.textContent = "Type a word or a reference."; return; }
       if (!state.index.length) { note.textContent = "The texts are still loading."; return; }
       const found = searchAll(raw);
-      note.textContent = found.length ? found.length + (found.length === 80 ? " or more matches" : " matches") : "No verse on this shelf uses those words.";
+      note.textContent = found.length ? found.length + (found.length === 80 ? " or more matches" : " matches") : "No verse here uses those words.";
       found.forEach(hit => {
         const btn = el("button", { class: "hit", type: "button" });
         btn.append(
@@ -609,6 +620,7 @@
 
   function renderSaved() {
     setNav("saved");
+    setHeader(false);
     main.replaceChildren();
     const card = el("article", { class: "card" }, [
       el("p", { class: "kicker", text: "On this device" }),
@@ -631,6 +643,7 @@
 
   function renderMore() {
     setNav("more");
+    setHeader(false);
     main.replaceChildren();
     const settings = el("article", { class: "card" }, [
       el("p", { class: "kicker", text: "Reading" }),
@@ -654,7 +667,7 @@
     main.append(settings);
 
     const about = el("article", { class: "card" }, [
-      el("p", { class: "kicker", text: "About this shelf" }),
+      el("p", { class: "kicker", text: "About this edition" }),
       el("h2", { text: "Sources" }),
       el("p", { text: "68 of 81 books have text. The other 13 stay listed and are marked not yet available." }),
       el("p", { class: "muted", text: "67 texts are the King James Version, 1769, with the Apocrypha. 1 Enoch is R. H. Charles, 1913." }),
@@ -711,6 +724,7 @@
 
   function renderOrigin() {
     setNav("home");
+    setHeader(false);
     main.replaceChildren();
     const card = el("article", { class: "card" }, [
       el("p", { class: "kicker", text: "About and origin" }),
@@ -723,15 +737,15 @@
       el("h3", { class: "chapter-title", text: "Church tradition" }),
       el("p", { text: "Church tradition also honors the Ethiopian official in Acts 8, baptized by Philip, as an early link between the gospel and Ethiopia. That link is church tradition. The well documented founding of the church as a kingdom faith belongs to the fourth century at Aksum." }),
       el("h3", { class: "chapter-title", text: "What you are reading" }),
-      el("p", { text: "67 books on this shelf are the King James Version, first published in 1611 and printed here in the 1769 text, with the Apocrypha. Those books were translated from Hebrew, Aramaic, and Greek, not from Ge'ez. The Apocrypha in that edition were translated from Greek and Latin." }),
+      el("p", { text: "67 books in this edition are the King James Version, first published in 1611 and printed here in the 1769 text, with the Apocrypha. Those books were translated from Hebrew, Aramaic, and Greek, not from Ge'ez. The Apocrypha in that edition were translated from Greek and Latin." }),
       el("p", { text: "Henok (1 Enoch) is R. H. Charles's 1913 translation from the Ethiopic. 13 books have no text yet. They stay listed and are marked not yet available." }),
-      el("p", { text: "Scholars distinguish a narrower and a broader Ethiopian canon. R. W. Cowley described both in 1974. This shelf follows the broader 81-book list published by the church: 46 Old Testament books and 35 New Testament books." }),
-      el("p", { text: "Book numbers and order stay as they are on this shelf. Where the church's published English name differs, that name is shown beside the book. Known differences in content or order are noted on the book page. Examples include the Prayer of Manasseh, 4 Baruch, the placement of Sirach, and Meqabyan, which is not the Greek books of Maccabees." }),
+      el("p", { text: "Scholars distinguish a narrower and a broader Ethiopian canon. R. W. Cowley described both in 1974. This edition follows the broader 81-book list published by the church: 46 Old Testament books and 35 New Testament books." }),
+      el("p", { text: "Where the church's published English name differs, that name is shown beside the book. Known differences in content or order are noted on the book page. Examples include the Prayer of Manasseh, 4 Baruch, the placement of Sirach, and Meqabyan, which is not the Greek books of Maccabees." }),
       el("h3", { class: "chapter-title", text: "Sources for this page" }),
       cite("Ethiopian Orthodox Tewahedo Church, The Bible, citing A Short History, Faith and Order of the Ethiopian Orthodox Tewahido Church, Holy Synod, Addis Ababa, 1983.", "https://ethiopianorthodox.org/english/canonical/books.html"),
       cite("Ethiopian Orthodox Tewahedo Church, The Role of the Ethiopian Orthodox Church in Literature and Art.", "https://www.ethiopianorthodox.org/english/ethiopian/literature.html"),
       cite("Encyclopaedia Britannica, Ethiopian Orthodox Tewahedo Church.", "https://www.britannica.com/topic/Ethiopian-Orthodox-Tewahedo-Church"),
-      cite("R. W. Cowley, The Biblical Canon of the Ethiopian Orthodox Church Today, Ostkirchliche Studien 23 (1974): 318-323.", "https://www.islamic-awareness.org/bible/text/canon/ethiopican.html"),
+      cite("R. W. Cowley, The Biblical Canon of the Ethiopian Orthodox Church Today, Ostkirchliche Studien 23 (1974): 318-323."),
       cite("Bruk A. Asale, The Ethiopian Orthodox Tewahedo Church Canon of the Scriptures: Neither Open nor Closed, The Bible Translator 67.2 (2016): 202-222.", "https://doi.org/10.1177/2051677016651486"),
       el("div", { class: "row-actions" }, [
         el("a", { class: "btn", href: "#/", text: "Back home" }),
@@ -743,27 +757,27 @@
 
   function renderCredits() {
     setNav("more");
+    setHeader(false);
     main.replaceChildren();
     const card = el("article", { class: "card" }, [
       el("p", { class: "kicker", text: "Credits and sources" }),
       el("h2", { text: "Translations, texts, and rights" }),
-      el("p", { text: "This app does not claim copyright over the scripture texts. The credits below name the translations, the digital sources that can be established, and the rights status of each." }),
+      el("p", { text: "This app does not claim copyright over the scripture texts. The credits below name each translation, its source, and its rights status." }),
       el("h3", { class: "chapter-title", text: "King James Version" }),
       el("p", { text: "67 books: The Holy Bible, King James Version, first published in 1611, in the 1769 text, with the Apocrypha. The Old Testament was translated from Hebrew and Aramaic. The New Testament was translated from Greek. The Apocrypha were translated from Greek and Latin." }),
-      el("p", { text: "Digital source: the project history does not record where these King James files were obtained. They entered this repository with the first public commit, copied from an earlier visitor site, and are labeled only as the King James Version, 1769, with the Apocrypha. This app does not guess a further digital source." }),
-      el("p", { text: "Rights: outside the United Kingdom, the 1769 King James text is generally treated as public domain. In the United Kingdom, rights in the Authorized Version are vested in the Crown and administered by Cambridge University Press, the Crown's patentee. Cambridge permits limited quotation under its published rules. A full-text app offered in the United Kingdom needs the owner's decision and, if required, written permission from Cambridge." }),
+      el("p", { text: "Rights: outside the United Kingdom, the 1769 King James text is generally treated as public domain. In the United Kingdom, rights in the Authorized Version are vested in the Crown and administered by Cambridge University Press, the Crown's patentee. Cambridge permits limited quotation under its published rules." }),
       cite("Cambridge University Press, Bibles rights and permissions.", "https://www.cambridge.org/mt/universitypress/bibles/about/rights-and-permissions"),
       el("h3", { class: "chapter-title", text: "1 Enoch" }),
       el("p", { text: "R. H. Charles, The Book of Enoch (1 Enoch), in The Apocrypha and Pseudepigrapha of the Old Testament in English, Volume II, Oxford: Clarendon Press, 1913. Charles translated from the Ethiopic. He died in 1931. The 1913 translation is treated as public domain." }),
-      el("p", { text: "Digital source: the Wikisource transcription of The Book of Enoch (Charles), checked against a PDF of the same 1913 APOT translation. Project Gutenberg ebook 77935 was compared and not used as the base. That file is Charles's 1912 Book of Enoch, reprinted by SPCK in 1917." }),
+      el("p", { text: "The English text follows the Wikisource transcription of The Book of Enoch (Charles)." }),
       cite("Wikisource, The Book of Enoch (Charles).", "https://en.wikisource.org/wiki/The_Book_of_Enoch_(Charles)"),
-      el("p", { text: "Editorial choices kept from that transcription: verse numbers follow Charles, including lettered verses and a few verses printed out of numerical order. Chapters 91 to 93 keep his chapter numbers. In those chapters the Apocalypse of Weeks is rearranged. Chapter 90 includes both sets of verses 13 to 18. Introductions, the Latin fragment beside chapter 106, and edition boilerplate are omitted. Chapter 69 keeps the closing line printed in the Wikisource text." }),
+      el("p", { text: "Verse numbers follow Charles, including lettered verses and a few verses printed out of numerical order. Chapters 91 to 93 keep his chapter numbers. In those chapters the Apocalypse of Weeks is rearranged. Chapter 90 includes both sets of verses 13 to 18." }),
       el("h3", { class: "chapter-title", text: "Book list and history" }),
       el("p", { text: "The 81-book list and the church's published English names follow the Ethiopian Orthodox Tewahedo Church page The Bible. Notes on the narrower and broader canon follow R. W. Cowley, 1974. Historical notes follow Britannica, the church literature page, and Bruk A. Asale, 2016." }),
       cite("Church book list.", "https://ethiopianorthodox.org/english/canonical/books.html"),
-      cite("Cowley 1974.", "https://www.islamic-awareness.org/bible/text/canon/ethiopican.html"),
+      cite("R. W. Cowley, The Biblical Canon of the Ethiopian Orthodox Church Today, Ostkirchliche Studien 23 (1974): 318-323."),
       el("h3", { class: "chapter-title", text: "App assets" }),
-      el("p", { text: "The app uses the device's own fonts. No font files are bundled. The icons are original drawings made for this app: an open book on navy. No third-party JavaScript library is bundled. A later store wrapper, if used, must carry the license notices of that wrapper." }),
+      el("p", { text: "The app uses the fonts already on your device. The icons are original drawings of an open book on navy. No outside JavaScript library is included." }),
       el("p", { text: "Publisher of this independent edition: SWAGG Consulting LLC, Grand Junction, CO." }),
       el("div", { class: "row-actions" }, [
         el("a", { class: "btn", href: "#/origin", text: "About and origin" }),
@@ -801,7 +815,7 @@
       return;
     }
     try {
-      const cache = await caches.open("canon81-app-v1");
+      const cache = await caches.open("canon81-app-v2");
       const books = await cache.match("data/books.json") || await cache.match(new URL("data/books.json", location.href).href);
       let missing = 0;
       for (const n of state.has) {
@@ -860,7 +874,7 @@
 
   start().catch(() => {
     main.replaceChildren(el("article", { class: "card" }, [
-      el("h2", { text: "The shelf could not load" }),
+      el("h2", { text: "The books could not load" }),
       el("p", { class: "muted", text: "Connect once so the app can save the texts on this device." })
     ]));
   });

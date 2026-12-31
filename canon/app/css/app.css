@@ -100,6 +100,19 @@ img { max-width: 100%; }
 .brand { font-size: 1.85rem; line-height: 1; color: var(--gold); }
 .lede { margin: 0.35rem 0 0; color: rgba(243, 236, 223, 0.82); font-size: 0.92rem; }
 .top .lede { max-width: 36rem; }
+body:not(.home) .top { padding: 0.55rem 1rem 0.6rem; }
+body:not(.home) .eyebrow,
+body:not(.home) .lede { display: none; }
+body:not(.home) .brand { font-size: 1.28rem; }
+body:not(.home) .status { min-height: 1.9rem; font-size: 0.72rem; }
+details.about-text { margin: 0.7rem 0 0.2rem; }
+details.about-text summary {
+  cursor: pointer;
+  font-weight: 700;
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+}
 .church-name { display: block; color: var(--muted); font-size: 0.82rem; font-weight: 600; }
 .book-row { align-items: flex-start; }
 .book-row .names { display: grid; gap: 0.1rem; min-width: 0; }
