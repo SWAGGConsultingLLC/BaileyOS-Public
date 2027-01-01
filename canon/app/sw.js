@@ -1,5 +1,5 @@
 /* 81 Canon app service worker. Scope is this folder only. */
-const CACHE = "canon81-app-v2";
+const CACHE = "canon81-app-v3";
 const PRECACHE = [
   "./",
   "./index.html",
