@@ -201,6 +201,7 @@ ul.books {{ padding-left:1.2rem; }}
 <main class="wrap">
 {body}
 </main>
+<script src="/canon/visit.js" defer></script>
 </body>
 </html>
 """

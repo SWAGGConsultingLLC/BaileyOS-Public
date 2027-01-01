@@ -277,6 +277,7 @@ summary {{ cursor:pointer; font-weight:600; min-height:2.75rem; display:flex; al
 <main class="wrap">
 {body}
 </main>
+<script src="/canon/visit.js" defer></script>
 </body>
 </html>
 """

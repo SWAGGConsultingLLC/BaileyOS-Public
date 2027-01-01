@@ -81,6 +81,11 @@ button.hit small { display:block; color:var(--muted); font-weight:400; }
       <p class="eyebrow">Bible · Bailey OS</p>
       <h1>81 Canon</h1>
       <p class="lede">The broader canon, read here for nothing.</p>
+      <p class="lede" id="canon-open-total" hidden></p>
+      <section class="lede" id="canon-earlier-log" hidden>
+        <p>Earlier reading log, by book</p>
+        <ul id="canon-earlier-books"></ul>
+      </section>
     </div>
     <div>
       <a class="back" href="../landing-stone/">Back</a>
@@ -424,5 +429,6 @@ fetch("books.json").then(r => r.json()).then(data => {
   show(1, { part: 0, chapter: 1, verse: 0 });
 });
 </script>
+<script src="/canon/visit.js" defer></script>
 </body>
 </html>

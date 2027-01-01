@@ -1,4 +1,36 @@
 (() => {
+  const VISIT = "https://baileyos-app.vercel.app/api/canon/visit";
+  function skipPrivacy() {
+    return navigator.doNotTrack === "1" || navigator.globalPrivacyControl === true;
+  }
+  function sendVisit(category) {
+    if (skipPrivacy()) return;
+    const body = JSON.stringify({ category });
+    try {
+      if (navigator.sendBeacon) {
+        const blob = new Blob([body], { type: "application/json" });
+        if (navigator.sendBeacon(VISIT, blob)) return;
+      }
+    } catch (err) {}
+    try {
+      fetch(VISIT, {
+        method: "POST",
+        body,
+        headers: { "Content-Type": "application/json" },
+        keepalive: true,
+        mode: "cors"
+      });
+    } catch (err) {}
+  }
+  sendVisit("canon_app");
+  document.addEventListener("click", event => {
+    const node = event.target;
+    const link = node && node.closest ? node.closest("a") : null;
+    if (!link) return;
+    const href = link.getAttribute("href") || "";
+    if (/\/canon\/downloads\//.test(href) || /\.(pdf|txt|zip)(?:[?#]|$)/i.test(href)) sendVisit("canon_download");
+  }, true);
+
   const STORE = {
     place: "canon81.place",
     bookmarks: "canon81.bookmarks",
@@ -682,7 +714,7 @@
     const privacy = el("article", { class: "card" }, [
       el("p", { class: "kicker", text: "Privacy" }),
       el("h2", { text: "What this app keeps" }),
-      el("p", { class: "muted", text: "No account, no ads, no tracking. Bookmarks and settings stay on this device." }),
+      el("p", { class: "muted", text: "No account and no ads. Page opens are counted by category only. Bookmarks and settings stay on this device." }),
       el("div", { class: "row-actions" }, [
         el("a", { class: "btn", href: "privacy.html", text: "Read the privacy page" })
       ])
