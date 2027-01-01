@@ -6,8 +6,13 @@ from __future__ import annotations
 import html
 import json
 import re
+import sys
 import urllib.request
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from seo_meta import book_description, book_title, chapter_description, chapter_title
 
 ROOT = Path(__file__).resolve().parents[2]
 WIKI_DIR = Path("/tmp/enoch-wiki")
@@ -239,6 +244,8 @@ def page_shell(title: str, description: str, canonical: str, body: str) -> str:
 <meta property="og:title" content="{html.escape(title)}">
 <meta property="og:description" content="{html.escape(description)}">
 <meta property="og:url" content="{html.escape(canonical)}">
+<meta name="twitter:title" content="{html.escape(title)}">
+<meta name="twitter:description" content="{html.escape(description)}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -325,8 +332,8 @@ def write_pages(chapters: list[list[dict[str, str]]]) -> None:
 """
     (BOOK_DIR / "index.html").write_text(
         page_shell(
-            "Book of Enoch (1 Enoch), Charles translation | Ethiopian Bible",
-            "Read the Book of Enoch, 1 Enoch, in the Ethiopian Bible. Full 108 chapters of R. H. Charles's 1913 translation, free to read and download.",
+            book_title("1 Enoch (Henok)", enoch=True),
+            book_description("1 Enoch (Henok)", 108, enoch=True),
             f"{SITE}/canon/enoch/",
             book_body,
         ),
@@ -358,8 +365,8 @@ def write_pages(chapters: list[list[dict[str, str]]]) -> None:
         dest.mkdir(parents=True, exist_ok=True)
         (dest / "index.html").write_text(
             page_shell(
-                f"1 Enoch Chapter {n} | Book of Enoch | Ethiopian Bible",
-                f"1 Enoch chapter {n} from the Book of Enoch in the Ethiopian Bible. Full chapter text in R. H. Charles 1913 translation, free to read.",
+                chapter_title("1 Enoch (Henok)", n),
+                chapter_description("1 Enoch (Henok)", n, enoch=True),
                 f"{SITE}/canon/enoch/{n}/",
                 body,
             ),
