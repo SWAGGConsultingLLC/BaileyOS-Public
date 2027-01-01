@@ -5,8 +5,11 @@ from __future__ import annotations
 
 import html
 import json
+import sys
 import zipfile
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import ParagraphStyle
@@ -14,6 +17,16 @@ from reportlab.lib.units import inch
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
+
+from seo_meta import (
+    PARENT_SLUGS,
+    SLUG_NAMES,
+    book_description,
+    book_title,
+    chapter_description,
+    chapter_title,
+    sources_meta,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 CANON = ROOT / "canon"
@@ -330,11 +343,12 @@ def main() -> None:
   <p class="muted">{html.escape(CANON_NOTE)}</p>
 </article>
 """
+            parent_name = SLUG_NAMES.get(pslug, pname)
             write(
                 CANON / pslug / "index.html",
                 page(
-                    f"{pname}, King James Version | Ethiopian Bible, 81 Canon",
-                    f"Read {pname} in the King James Version. Part of the 81 Canon Ethiopian Bible. Free to read and download.",
+                    book_title(parent_name),
+                    book_description(parent_name, None, parent=pslug in PARENT_SLUGS),
                     f"{SITE}/canon/{pslug}/",
                     body,
                 ),
@@ -365,8 +379,8 @@ def main() -> None:
             write(
                 CANON / slug / "index.html",
                 page(
-                    f"{label}, {translation} | Ethiopian Bible, 81 Canon",
-                    f"Read {label} in the {translation}. {len(chapters)} chapters from the 81 Canon Ethiopian Bible, free to read and download.",
+                    book_title(SLUG_NAMES.get(slug, label)),
+                    book_description(SLUG_NAMES.get(slug, label), len(chapters)),
                     f"{SITE}/canon/{slug}/",
                     body,
                 ),
@@ -400,8 +414,8 @@ def main() -> None:
                 write(
                     CANON / slug / str(c) / "index.html",
                     page(
-                        f"{label} {c}, {translation} | Ethiopian Bible, 81 Canon",
-                        f"{label} chapter {c} in the {translation}. Ethiopian Bible, 81 Canon. Free to read.",
+                        chapter_title(SLUG_NAMES.get(slug, label), c),
+                        chapter_description(SLUG_NAMES.get(slug, label), c),
                         f"{SITE}/canon/{slug}/{c}/",
                         ch_body,
                     ),
@@ -431,12 +445,13 @@ def main() -> None:
   </div>
 </article>
 """
+    sources_title, sources_desc, sources_canonical = sources_meta()
     write(
         CANON / "sources" / "index.html",
         page(
-            "Sources and credits | Ethiopian Bible, 81 Canon",
-            "Sources and credits for the 81 Canon Ethiopian Bible English edition. King James Version and the Charles translation of 1 Enoch.",
-            f"{SITE}/canon/sources/",
+            sources_title,
+            sources_desc,
+            sources_canonical,
             sources,
         ),
     )
